@@ -76,8 +76,8 @@ public sealed class GltfStepImportTests
 
         StepFile step = RoundTripParse(new GltfStepImporter().Import(StepGltf.ToGltf(scene)));
 
-        Assert.Single(step.Entities.Where(e => e.Keyword == "MANIFOLD_SOLID_BREP"));
-        Assert.Single(step.Entities.Where(e => e.Keyword == "CLOSED_SHELL"));
+        Assert.Single(step.Entities, e => e.Keyword == "MANIFOLD_SOLID_BREP");
+        Assert.Single(step.Entities, e => e.Keyword == "CLOSED_SHELL");
         Assert.Equal(4, step.Entities.Count(e => e.Keyword == "ADVANCED_FACE"));
 
         // The four welded corners are all present.
@@ -96,7 +96,7 @@ public sealed class GltfStepImportTests
         gltf.Root.Meshes![0].Primitives[0].Mode = 0;
 
         StepFile step = new GltfStepImporter().Import(gltf);
-        Assert.Empty(step.Entities.Where(e => e.Keyword == "ADVANCED_FACE"));
+        Assert.DoesNotContain(step.Entities, e => e.Keyword == "ADVANCED_FACE");
     }
 
     [Fact]

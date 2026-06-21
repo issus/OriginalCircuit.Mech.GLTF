@@ -51,3 +51,6 @@ nul
 
 ## Node tooling for the glTF-Validator gate (package.json + lockfile are committed; deps are not).
 node_modules/
+
+## Playwright MCP scratch output
+.playwright-mcp/

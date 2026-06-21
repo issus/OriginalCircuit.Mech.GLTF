@@ -8,4 +8,7 @@
     <Project Path="tests/OriginalCircuit.Mech.GLTF.Step.Tests/OriginalCircuit.Mech.GLTF.Step.Tests.csproj" />
     <Project Path="tests/OriginalCircuit.Mech.GLTF.TestSupport/OriginalCircuit.Mech.GLTF.TestSupport.csproj" />
   </Folder>
+  <Folder Name="/examples/">
+    <Project Path="examples/OriginalCircuit.Mech.GLTF.BlazorViewer/OriginalCircuit.Mech.GLTF.BlazorViewer.csproj" />
+  </Folder>
 </Solution>

@@ -58,4 +58,24 @@ public sealed class StepFixtureExportTests
         Assert.True(primitives > 0);
         Assert.All(doc.Root.Meshes!, m => Assert.All(m.Primitives, p => Assert.True(p.Attributes.ContainsKey("POSITION"))));
     }
+
+    [SkippableTheory]
+    [MemberData(nameof(Fixtures))]
+    public void Merging_material_parts_reduces_primitives_and_stays_valid(string fixture)
+    {
+        Skip.IfNot(GltfValidator.IsAvailable, "Node.js + gltf-validator are not installed.");
+
+        StepModel model = StepModel.Load(FixturePath(fixture));
+        GltfDocument perFace = StepGltf.ToGltf(model);
+        GltfDocument merged = StepGltf.ToGltf(model, new StepExportOptions { MergeMaterialParts = true });
+
+        int perFacePrims = perFace.Root.Meshes!.Sum(m => m.Primitives.Count);
+        int mergedPrims = merged.Root.Meshes!.Sum(m => m.Primitives.Count);
+
+        // Each mesh collapses to at most one primitive per distinct material.
+        Assert.True(mergedPrims < perFacePrims, $"{fixture}: merged {mergedPrims} should be < per-face {perFacePrims}");
+
+        ValidationReport report = GltfValidator.ValidateGlb(merged);
+        Assert.True(report.NumErrors == 0, $"{fixture} (merged): {report.NumErrors} error(s):{System.Environment.NewLine}{report.Describe()}");
+    }
 }

@@ -66,6 +66,22 @@ The builder packs all vertex/index data into one 4-byte-aligned buffer, computes
 (`UNSIGNED_SHORT` ≤ 65535 vertices, else `UNSIGNED_INT`), and emits explicit PBR metallic/roughness
 so colours never fall back to glTF's rough-metal default.
 
+### STEP → glTF
+
+With the `OriginalCircuit.Mech.GLTF.Step` bridge, exporting a tessellated STEP/CAD model is one call:
+
+```csharp
+using OriginalCircuit.Mech.GLTF.Step;
+using OriginalCircuit.Mech.STEP.Schema;
+
+StepModel model = StepModel.Load("component.step");
+StepGltf.ExportGlb(model, "component.glb");        // or ExportGltf(model, "component.gltf")
+```
+
+The bridge tessellates the model, parents every occurrence under a single Z-up-mm→Y-up-m conversion
+root, deduplicates meshes by reference and materials by value, maps each STEP colour to a PBR
+material, and records each face's id in `primitive.extras.stepFaceId`.
+
 ## Building and testing
 
 ```sh
@@ -87,8 +103,14 @@ This library is under active development.
 
 - **Milestone 0 — complete.** glTF document model, `.gltf`/`.glb` writer, and the glTF-Validator
   test gate. A hand-built triangle validates with zero errors in all three container forms.
-- Milestones 1–3 (buffer/accessor polish, the STEP export bridge, output options) and the optional
-  Milestone 4 (glTF → STEP import) are in progress.
+- **Milestone 1 — complete.** Buffer/accessor packing with 4-byte alignment, per-mesh index width,
+  multi-primitive meshes, PBR materials, a reader, and write→read→write round-trip tests.
+- **Milestone 2 — complete.** The STEP export bridge (`OriginalCircuit.Mech.GLTF.Step`):
+  `SceneNode` tree → glTF under a Z-up-mm→Y-up-m conversion root, mesh reference-dedup, material
+  value-dedup, per-face `stepFaceId` extras, and a PBR name heuristic. The BGA, connector, and DFN
+  STEP fixtures export and validate with zero errors.
+- Milestone 3 (output options, part-merging, snapshot tests) and the optional Milestone 4
+  (glTF → STEP import) are next.
 
 ## License
 

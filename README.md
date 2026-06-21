@@ -80,7 +80,29 @@ StepGltf.ExportGlb(model, "component.glb");        // or ExportGltf(model, "comp
 
 The bridge tessellates the model, parents every occurrence under a single Z-up-mm→Y-up-m conversion
 root, deduplicates meshes by reference and materials by value, maps each STEP colour to a PBR
-material, and records each face's id in `primitive.extras.stepFaceId`.
+material, and records each face's id in `primitive.extras.stepFaceId`. Pass
+`new StepExportOptions { MergeMaterialParts = true }` to collapse per-face primitives into one
+primitive per material (e.g. a 204-face BGA becomes 3 primitives).
+
+### glTF → STEP (faceted import)
+
+The reverse direction builds a faceted `MANIFOLD_SOLID_BREP` from a glTF mesh (lossy — glTF is a
+render mesh, STEP is B-rep):
+
+```csharp
+using OriginalCircuit.Mech.GLTF.Step;
+
+new GltfStepImporter().ImportToFile("component.glb", "component.step");
+```
+
+It reads each triangle primitive, maps Y-up-metres back to Z-up-millimetres, welds coincident
+vertices, and emits one planar face per triangle. Triangles only; required extensions are rejected.
+
+## NativeAOT and trimming
+
+The `OriginalCircuit.Mech.GLTF` core serialises through a source-generated `JsonSerializerContext`,
+so the reader and writer use no reflection and the project is marked `IsAotCompatible`. It works
+under `PublishAot` and `PublishTrimmed` with no trim warnings.
 
 ## Building and testing
 
@@ -109,8 +131,12 @@ This library is under active development.
   `SceneNode` tree → glTF under a Z-up-mm→Y-up-m conversion root, mesh reference-dedup, material
   value-dedup, per-face `stepFaceId` extras, and a PBR name heuristic. The BGA, connector, and DFN
   STEP fixtures export and validate with zero errors.
-- Milestone 3 (output options, part-merging, snapshot tests) and the optional Milestone 4
-  (glTF → STEP import) are next.
+- **Milestone 3 — complete.** Output options (material-part merging, far-from-origin rebasing,
+  embedded/external buffers, axis/unit toggle) and deterministic snapshot tests.
+- **Milestone 4 — complete.** glTF → faceted STEP import, with a STEP → glTF → STEP round-trip that
+  recovers the original coordinates.
+
+The core also targets NativeAOT/trimming via source-generated JSON.
 
 ## License
 

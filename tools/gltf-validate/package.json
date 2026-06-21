@@ -1,0 +1,13 @@
+{
+  "name": "gltf-validate-tool",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Thin wrapper around the Khronos glTF-Validator for the test gate. Dev/CI tool only, not a runtime or library dependency of OriginalCircuit.Mech.GLTF.",
+  "scripts": {
+    "validate": "node validate.mjs"
+  },
+  "dependencies": {
+    "gltf-validator": "^2.0.0-dev.3.10"
+  }
+}

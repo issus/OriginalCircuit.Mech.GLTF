@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The glTF 2.0 core: a document model (POCOs matching the JSON schema), a builder that packs
+    the binary buffer and computes accessors, and a writer for .gltf (external/embedded buffer)
+    and .glb. Pure managed: uses only System.Text.Json + System.IO.BinaryWriter from the BCL.
+    INVARIANT: this project has NO dependency on OriginalCircuit.Mech.STEP — the STEP coupling
+    lives only in the bridge project OriginalCircuit.Mech.GLTF.Step.
+  -->
+  <PropertyGroup>
+    <PackageId>OriginalCircuit.Mech.GLTF</PackageId>
+    <Description>A pure-managed C# library for reading and writing glTF 2.0 (.gltf and .glb). Zero native dependencies; deterministic, glTF-Validator-clean output.</Description>
+    <RootNamespace>OriginalCircuit.Mech.GLTF</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OriginalCircuit.Mech.GLTF.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,95 @@
+# OriginalCircuit.Mech.GLTF
+
+A pure-managed **C# / .NET 10** library for reading and writing **glTF 2.0** (`.gltf` and `.glb`),
+and for translating between glTF and the [`OriginalCircuit.Mech.STEP`](https://github.com/) CAD
+tessellation output.
+
+Its primary purpose is to **export** tessellated STEP/CAD models — for example PCB components —
+to viewer-ready glTF 2.0 with per-face materials and the assembly node hierarchy, so they can be
+shared across the glTF ecosystem. A secondary, lower-priority capability is importing a glTF mesh
+back into a faceted STEP solid.
+
+- **Pure managed, zero native dependencies.** No P/Invoke, no native binaries. The writer uses
+  only `System.Text.Json` and `System.IO.BinaryWriter` from the BCL.
+- **Spec-correct, validator-clean output.** Every emitted file passes the Khronos
+  [glTF-Validator](https://github.com/KhronosGroup/glTF-Validator) with zero errors.
+- **Deterministic.** Given the same input and options, the writer produces byte-stable output
+  (stable ordering, invariant-culture number formatting).
+- **MIT licensed.** Builds and runs on Windows, Linux, and macOS.
+
+## Packages
+
+| Package | Purpose |
+| --- | --- |
+| `OriginalCircuit.Mech.GLTF` | The glTF 2.0 document model, writer (`.gltf`/`.glb`), and reader. Pure glTF — **no** STEP dependency. |
+| `OriginalCircuit.Mech.GLTF.Step` | The translation layer. Bridges `OriginalCircuit.Mech.STEP` tessellation output to glTF and back. |
+
+The split keeps the glTF core usable on its own; only the bridge references STEP. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for why this boundary matters.
+
+## Quick start
+
+Build a single-triangle glTF and write it as a binary `.glb`:
+
+```csharp
+using System.Numerics;
+using OriginalCircuit.Mech.GLTF;
+
+var positions = new List<Vector3> { new(0, 0, 0), new(1, 0, 0), new(0, 1, 0) };
+var normals   = new List<Vector3> { new(0, 0, 1), new(0, 0, 1), new(0, 0, 1) };
+var indices   = new List<int> { 0, 1, 2 };
+
+var builder = new GltfBuilder(generator: "my-app");
+
+// baseColorFactor is LINEAR RGBA; metallic/roughness are set explicitly.
+int material = builder.AddMaterial(new MaterialSpec
+{
+    BaseColorFactor = [1.0, 0.0, 0.0, 1.0],
+    MetallicFactor = 0.0,
+    RoughnessFactor = 0.5,
+    Name = "Red",
+});
+
+int mesh = builder.AddMesh(positions, normals, indices, [new MeshPartSpec(0, indices.Count, material)], "Triangle");
+int node = builder.AddNode(mesh: mesh, name: "Triangle");
+builder.AddScene([node]);
+
+GltfDocument document = builder.Build();
+
+GltfWriter.WriteGlbFile(document, "triangle.glb");                  // binary container
+GltfWriter.WriteGltfEmbeddedFile(document, "triangle.gltf");        // JSON + base64-embedded buffer
+GltfWriter.WriteGltfExternalFile(document, "triangle.gltf");        // JSON + sibling triangle.bin
+```
+
+The builder packs all vertex/index data into one 4-byte-aligned buffer, computes the mandatory
+`POSITION` `min`/`max` from the narrowed float data, chooses the index width per mesh
+(`UNSIGNED_SHORT` ≤ 65535 vertices, else `UNSIGNED_INT`), and emits explicit PBR metallic/roughness
+so colours never fall back to glTF's rough-metal default.
+
+## Building and testing
+
+```sh
+dotnet build OriginalCircuit.Mech.GLTF.slnx
+dotnet test  OriginalCircuit.Mech.GLTF.slnx
+```
+
+The validator gate (a dev/CI tool, not a runtime dependency) needs Node.js. Install it once:
+
+```sh
+cd tools/gltf-validate && npm ci
+```
+
+With Node and the validator present, the validator-gated tests run for real; otherwise they skip.
+
+## Status
+
+This library is under active development.
+
+- **Milestone 0 — complete.** glTF document model, `.gltf`/`.glb` writer, and the glTF-Validator
+  test gate. A hand-built triangle validates with zero errors in all three container forms.
+- Milestones 1–3 (buffer/accessor polish, the STEP export bridge, output options) and the optional
+  Milestone 4 (glTF → STEP import) are in progress.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -1,0 +1,53 @@
+## .NET / Visual Studio build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.binlog
+
+## Test / coverage
+[Tt]est[Rr]esult*/
+coverage*.json
+coverage*.xml
+coverage*.info
+*.coverage
+*.trx
+
+## NuGet
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+project.lock.json
+artifacts/
+
+## Rider / Resharper
+.idea/
+*.sln.iml
+_ReSharper*/
+*.DotSettings.user
+
+## OS
+.DS_Store
+Thumbs.db
+nul
+
+## Planning / working docs and scratch output — NOT committed.
+## CLAUDE.md is committed; the dev/ planning docs and PROGRESS.md are not.
+/dev
+
+## Exported glTF scratch outside dev/ (committed fixtures live under tests/.../Fixtures)
+/scratch
+*.glb.tmp
+
+## Node tooling for the glTF-Validator gate (package.json + lockfile are committed; deps are not).
+node_modules/

@@ -1,0 +1,18 @@
+# Normalise line endings to LF so writer output and snapshot fixtures are byte-stable across OSes.
+* text=auto eol=lf
+
+*.cs       text eol=lf
+*.csproj   text eol=lf
+*.props    text eol=lf
+*.targets  text eol=lf
+*.slnx     text eol=lf
+*.json     text eol=lf
+*.mjs      text eol=lf
+*.md       text eol=lf
+*.gltf     text eol=lf
+
+# Binary artefacts / fixtures.
+*.glb  binary
+*.bin  binary
+*.png  binary
+*.jpg  binary

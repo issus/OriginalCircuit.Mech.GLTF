@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\OriginalCircuit.Mech.STEP\src\OriginalCircuit.Mech.STEP.Tessellation\OriginalCircuit.Mech.STEP.Tessellation.csproj" />
     <ProjectReference Include="..\..\..\OriginalCircuit.Mech.STEP\src\OriginalCircuit.Mech.STEP.Geometry\OriginalCircuit.Mech.STEP.Geometry.csproj" />
+    <ProjectReference Include="..\..\..\OriginalCircuit.Mech.STEP\src\OriginalCircuit.Mech.STEP.Build\OriginalCircuit.Mech.STEP.Build.csproj" />
   </ItemGroup>
 
 </Project>

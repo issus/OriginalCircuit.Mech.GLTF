@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace OriginalCircuit.Mech.GLTF.Schema;
@@ -14,7 +15,7 @@ public sealed class Mesh
 
     /// <summary>Application-specific data attached to this mesh.</summary>
     [JsonPropertyName("extras")]
-    public object? Extras { get; set; }
+    public JsonNode? Extras { get; set; }
 }
 
 /// <summary>
@@ -41,5 +42,5 @@ public sealed class MeshPrimitive
 
     /// <summary>Application-specific data attached to this primitive (e.g. the STEP face id).</summary>
     [JsonPropertyName("extras")]
-    public object? Extras { get; set; }
+    public JsonNode? Extras { get; set; }
 }

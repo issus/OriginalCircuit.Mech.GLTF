@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Text.Json.Nodes;
 using OriginalCircuit.Mech.GLTF;
 using OriginalCircuit.Mech.STEP.Geometry;
 using OriginalCircuit.Mech.STEP.Schema;
@@ -108,8 +109,8 @@ public sealed class StepGltfExporter
         foreach (MeshPart part in mesh.Parts)
         {
             int? material = part.Material is null ? null : GetOrAddMaterial(builder, part.Material, materialIndices);
-            object? extras = _options.IncludeFaceIds
-                ? new Dictionary<string, object> { ["stepFaceId"] = part.SourceFaceId }
+            JsonNode? extras = _options.IncludeFaceIds
+                ? new JsonObject { ["stepFaceId"] = part.SourceFaceId }
                 : null;
 
             parts.Add(new MeshPartSpec(part.IndexOffset, part.IndexCount, material, extras));

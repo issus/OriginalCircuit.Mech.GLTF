@@ -1,9 +1,7 @@
 using System;
 using System.Buffers.Binary;
 using System.IO;
-using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using OriginalCircuit.Mech.GLTF.Schema;
 
 namespace OriginalCircuit.Mech.GLTF;
@@ -61,7 +59,7 @@ public static class GltfReader
             ReadOnlySpan<byte> data = bytes.AsSpan(dataStart, chunkLength);
             if (chunkType == GltfConstants.GlbChunkJson)
             {
-                root = JsonSerializer.Deserialize<GltfRoot>(data, Options)
+                root = JsonSerializer.Deserialize(data, GltfJsonContext.Default.GltfRoot)
                     ?? throw new InvalidDataException("GLB JSON chunk deserialised to null.");
             }
             else if (chunkType == GltfConstants.GlbChunkBin)
@@ -97,7 +95,7 @@ public static class GltfReader
     {
         ArgumentNullException.ThrowIfNull(json);
 
-        GltfRoot root = JsonSerializer.Deserialize<GltfRoot>(json, Options)
+        GltfRoot root = JsonSerializer.Deserialize(json, GltfJsonContext.Default.GltfRoot)
             ?? throw new InvalidDataException("glTF JSON deserialised to null.");
 
         byte[] binary = [];
@@ -157,12 +155,4 @@ public static class GltfReader
 
         return binary;
     }
-
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
 }

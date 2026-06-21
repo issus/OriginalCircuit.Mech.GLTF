@@ -106,10 +106,10 @@ public sealed class StepGltfExporterTests
         TriangleMesh mesh = QuadMesh(new StepMaterial(new Rgba(0.5, 0.5, 0.5)), new StepMaterial(new Rgba(0.5, 0.5, 0.5)));
         GltfDocument doc = Convert(Root(new SceneNode("Part", Matrix4.Identity, mesh, [])));
 
-        var extrasA = (Dictionary<string, object>)doc.Root.Meshes![0].Primitives[0].Extras!;
-        var extrasB = (Dictionary<string, object>)doc.Root.Meshes![0].Primitives[1].Extras!;
-        Assert.Equal(101L, extrasA["stepFaceId"]);
-        Assert.Equal(202L, extrasB["stepFaceId"]);
+        System.Text.Json.Nodes.JsonNode extrasA = doc.Root.Meshes![0].Primitives[0].Extras!;
+        System.Text.Json.Nodes.JsonNode extrasB = doc.Root.Meshes![0].Primitives[1].Extras!;
+        Assert.Equal(101L, extrasA["stepFaceId"]!.GetValue<long>());
+        Assert.Equal(202L, extrasB["stepFaceId"]!.GetValue<long>());
     }
 
     [Fact]

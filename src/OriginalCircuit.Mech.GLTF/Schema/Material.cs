@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace OriginalCircuit.Mech.GLTF.Schema;
@@ -29,7 +30,7 @@ public sealed class Material
 
     /// <summary>Application-specific data attached to this material.</summary>
     [JsonPropertyName("extras")]
-    public object? Extras { get; set; }
+    public JsonNode? Extras { get; set; }
 }
 
 /// <summary>

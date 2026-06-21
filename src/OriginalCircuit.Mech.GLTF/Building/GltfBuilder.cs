@@ -2,6 +2,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Text.Json.Nodes;
 using OriginalCircuit.Mech.GLTF.Schema;
 
 namespace OriginalCircuit.Mech.GLTF;
@@ -137,7 +138,7 @@ public sealed class GltfBuilder
         double[]? matrix = null,
         string? name = null,
         IReadOnlyList<int>? children = null,
-        object? extras = null)
+        JsonNode? extras = null)
     {
         if (matrix is { Length: not 16 })
         {

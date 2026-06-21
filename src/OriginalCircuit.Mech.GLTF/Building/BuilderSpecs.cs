@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+
 namespace OriginalCircuit.Mech.GLTF;
 
 /// <summary>
@@ -42,4 +44,4 @@ public sealed class MaterialSpec
 /// <param name="IndexCount">The number of indices in this part (a multiple of 3).</param>
 /// <param name="Material">The glTF material index, or null for the glTF default material.</param>
 /// <param name="Extras">Optional application data placed on <c>primitive.extras</c>.</param>
-public readonly record struct MeshPartSpec(int IndexOffset, int IndexCount, int? Material, object? Extras = null);
+public readonly record struct MeshPartSpec(int IndexOffset, int IndexCount, int? Material, JsonNode? Extras = null);

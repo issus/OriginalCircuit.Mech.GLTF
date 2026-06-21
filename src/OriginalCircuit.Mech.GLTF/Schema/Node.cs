@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace OriginalCircuit.Mech.GLTF.Schema;
@@ -37,5 +38,5 @@ public sealed class Node
 
     /// <summary>Application-specific data attached to this node.</summary>
     [JsonPropertyName("extras")]
-    public object? Extras { get; set; }
+    public JsonNode? Extras { get; set; }
 }

@@ -1,8 +1,8 @@
 using System;
 using System.IO;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using OriginalCircuit.Mech.GLTF.Schema;
 
 namespace OriginalCircuit.Mech.GLTF;
@@ -10,10 +10,13 @@ namespace OriginalCircuit.Mech.GLTF;
 /// <summary>
 /// Serialises a <see cref="GltfDocument"/> to the three glTF 2.0 container forms: binary
 /// <c>.glb</c>, JSON <c>.gltf</c> with a base64-embedded buffer, and JSON <c>.gltf</c> with an
-/// external <c>.bin</c>. Output is deterministic (stable property order, invariant-culture numbers).
+/// external <c>.bin</c>. Output is deterministic (stable property order, invariant-culture numbers)
+/// and serialised through the source-generated context, so the writer is NativeAOT/trim-safe.
 /// </summary>
 public static class GltfWriter
 {
+    private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+
     /// <summary>Serialises the document as a binary <c>.glb</c> blob.</summary>
     public static byte[] WriteGlb(GltfDocument document)
     {
@@ -25,7 +28,7 @@ public static class GltfWriter
             buffers[0].Uri = null;
         }
 
-        byte[] json = JsonSerializer.SerializeToUtf8Bytes(document.Root, GetOptions(indented: false));
+        byte[] json = SerializeRoot(document.Root, indented: false);
         byte[] bin = document.Binary;
 
         int jsonChunkLength = AlignedLength(json.Length, 4);
@@ -75,22 +78,17 @@ public static class GltfWriter
     public static string WriteGltfEmbedded(GltfDocument document, bool indented = false)
     {
         ArgumentNullException.ThrowIfNull(document);
-
-        if (document.Root.Buffers is { Count: > 0 })
-        {
-            document.Root.Buffers[0].Uri = document.Binary.Length > 0
-                ? "data:application/octet-stream;base64," + Convert.ToBase64String(document.Binary)
-                : null;
-        }
-
-        return JsonSerializer.Serialize(document.Root, GetOptions(indented));
+        EmbedBuffer(document);
+        return Utf8NoBom.GetString(SerializeRoot(document.Root, indented));
     }
 
     /// <summary>Writes the document to a <c>.gltf</c> file with a base64-embedded buffer.</summary>
     public static void WriteGltfEmbeddedFile(GltfDocument document, string path, bool indented = false)
     {
+        ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(path);
-        File.WriteAllText(path, WriteGltfEmbedded(document, indented));
+        EmbedBuffer(document);
+        File.WriteAllBytes(path, SerializeRoot(document.Root, indented));
     }
 
     /// <summary>
@@ -103,13 +101,12 @@ public static class GltfWriter
         ArgumentNullException.ThrowIfNull(gltfPath);
 
         string binName = Path.GetFileNameWithoutExtension(gltfPath) + ".bin";
-        if (document.Root.Buffers is { Count: > 0 })
+        if (document.Root.Buffers is { Count: > 0 } buffers)
         {
-            document.Root.Buffers[0].Uri = document.Binary.Length > 0 ? binName : null;
+            buffers[0].Uri = document.Binary.Length > 0 ? binName : null;
         }
 
-        string json = JsonSerializer.Serialize(document.Root, GetOptions(indented));
-        File.WriteAllText(gltfPath, json);
+        File.WriteAllBytes(gltfPath, SerializeRoot(document.Root, indented));
 
         if (document.Binary.Length > 0)
         {
@@ -118,14 +115,35 @@ public static class GltfWriter
         }
     }
 
-    private static JsonSerializerOptions GetOptions(bool indented) => new()
+    private static void EmbedBuffer(GltfDocument document)
     {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        // Relaxed escaping keeps numbers/strings clean and JSON-valid; we never embed into HTML.
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        WriteIndented = indented,
-    };
+        if (document.Root.Buffers is { Count: > 0 } buffers)
+        {
+            buffers[0].Uri = document.Binary.Length > 0
+                ? "data:application/octet-stream;base64," + Convert.ToBase64String(document.Binary)
+                : null;
+        }
+    }
+
+    // Serialises through a Utf8JsonWriter (so we control the encoder and indentation) using the
+    // source-generated type info (so no reflection is required — NativeAOT/trim-safe).
+    private static byte[] SerializeRoot(GltfRoot root, bool indented)
+    {
+        using var stream = new MemoryStream();
+        var writerOptions = new JsonWriterOptions
+        {
+            Indented = indented,
+            // Relaxed escaping keeps numbers/strings/base64 clean; output is never embedded in HTML.
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        };
+
+        using (var writer = new Utf8JsonWriter(stream, writerOptions))
+        {
+            JsonSerializer.Serialize(writer, root, GltfJsonContext.Default.GltfRoot);
+        }
+
+        return stream.ToArray();
+    }
 
     private static int AlignedLength(int length, int alignment)
     {

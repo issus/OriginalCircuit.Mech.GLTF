@@ -11,6 +11,10 @@
     <PackageId>OriginalCircuit.Mech.GLTF</PackageId>
     <Description>A pure-managed C# library for reading and writing glTF 2.0 (.gltf and .glb). Zero native dependencies; deterministic, glTF-Validator-clean output.</Description>
     <RootNamespace>OriginalCircuit.Mech.GLTF</RootNamespace>
+
+    <!-- The core serialises via a source-generated JsonSerializerContext, so it is safe under
+         NativeAOT and trimming. This enables the trim/AOT/single-file analyzers to keep it that way. -->
+    <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
 
   <ItemGroup>

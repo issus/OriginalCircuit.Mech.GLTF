@@ -129,25 +129,6 @@ cd tools/gltf-validate && npm ci
 
 With Node and the validator present, the validator-gated tests run for real; otherwise they skip.
 
-## Status
-
-This library is under active development.
-
-- **Milestone 0 — complete.** glTF document model, `.gltf`/`.glb` writer, and the glTF-Validator
-  test gate. A hand-built triangle validates with zero errors in all three container forms.
-- **Milestone 1 — complete.** Buffer/accessor packing with 4-byte alignment, per-mesh index width,
-  multi-primitive meshes, PBR materials, a reader, and write→read→write round-trip tests.
-- **Milestone 2 — complete.** The STEP export bridge (`OriginalCircuit.Mech.GLTF.Step`):
-  `SceneNode` tree → glTF under a Z-up-mm→Y-up-m conversion root, mesh reference-dedup, material
-  value-dedup, per-face `stepFaceId` extras, and a PBR name heuristic. The BGA, connector, and DFN
-  STEP fixtures export and validate with zero errors.
-- **Milestone 3 — complete.** Output options (material-part merging, far-from-origin rebasing,
-  embedded/external buffers, axis/unit toggle) and deterministic snapshot tests.
-- **Milestone 4 — complete.** glTF → faceted STEP import, with a STEP → glTF → STEP round-trip that
-  recovers the original coordinates.
-
-The core also targets NativeAOT/trimming via source-generated JSON.
-
 ## License
 
 MIT — see [LICENSE](LICENSE).

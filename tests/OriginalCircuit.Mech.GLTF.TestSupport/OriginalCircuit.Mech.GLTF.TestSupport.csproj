@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Shared test infrastructure (not a test project, not packed): the Khronos glTF-Validator
+    harness used by both the core and the STEP-bridge test suites.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- Inject the repository root so the validator can locate tools/gltf-validate/validate.mjs. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RepoRoot</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)..\..\</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OriginalCircuit.Mech.GLTF\OriginalCircuit.Mech.GLTF.csproj" />
+  </ItemGroup>
+
+</Project>

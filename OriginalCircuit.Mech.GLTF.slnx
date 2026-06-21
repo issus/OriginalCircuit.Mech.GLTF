@@ -1,8 +1,11 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/OriginalCircuit.Mech.GLTF/OriginalCircuit.Mech.GLTF.csproj" />
+    <Project Path="src/OriginalCircuit.Mech.GLTF.Step/OriginalCircuit.Mech.GLTF.Step.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/OriginalCircuit.Mech.GLTF.Tests/OriginalCircuit.Mech.GLTF.Tests.csproj" />
+    <Project Path="tests/OriginalCircuit.Mech.GLTF.Step.Tests/OriginalCircuit.Mech.GLTF.Step.Tests.csproj" />
+    <Project Path="tests/OriginalCircuit.Mech.GLTF.TestSupport/OriginalCircuit.Mech.GLTF.TestSupport.csproj" />
   </Folder>
 </Solution>

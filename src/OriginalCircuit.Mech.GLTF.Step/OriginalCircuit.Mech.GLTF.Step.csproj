@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The STEP translation layer. This is the ONLY project that references both the glTF core and
+    the OriginalCircuit.Mech.STEP tessellation contract. It converts a STEP SceneNode tree into a
+    glTF document (export) and, later, back (import).
+
+    STEP is referenced via ProjectReference to the sibling repo until the STEP NuGet packages
+    publish; at that point these become PackageReferences to OriginalCircuit.Mech.STEP.Tessellation
+    (which transitively brings .Geometry/.Schema/.Core). See CONTRIBUTING.md.
+  -->
+  <PropertyGroup>
+    <PackageId>OriginalCircuit.Mech.GLTF.Step</PackageId>
+    <Description>Translation layer between OriginalCircuit.Mech.STEP tessellation output and glTF 2.0. Exports STEP SceneNode/TriangleMesh/Material to glTF (and back).</Description>
+    <RootNamespace>OriginalCircuit.Mech.GLTF.Step</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OriginalCircuit.Mech.GLTF.Step.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OriginalCircuit.Mech.GLTF\OriginalCircuit.Mech.GLTF.csproj" />
+  </ItemGroup>
+
+  <!-- Interim STEP references (sibling repo). Replace with PackageReference once STEP publishes. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\OriginalCircuit.Mech.STEP\src\OriginalCircuit.Mech.STEP.Tessellation\OriginalCircuit.Mech.STEP.Tessellation.csproj" />
+    <ProjectReference Include="..\..\..\OriginalCircuit.Mech.STEP\src\OriginalCircuit.Mech.STEP.Geometry\OriginalCircuit.Mech.STEP.Geometry.csproj" />
+  </ItemGroup>
+
+</Project>

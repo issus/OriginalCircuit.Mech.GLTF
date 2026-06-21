@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="Xunit.SkippableFact" Version="1.5.23" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OriginalCircuit.Mech.GLTF.Step\OriginalCircuit.Mech.GLTF.Step.csproj" />
+    <ProjectReference Include="..\OriginalCircuit.Mech.GLTF.TestSupport\OriginalCircuit.Mech.GLTF.TestSupport.csproj" />
+  </ItemGroup>
+
+  <!-- STEP fixtures from the sibling repo (interim, alongside the STEP ProjectReferences). -->
+  <ItemGroup>
+    <None Include="..\..\..\OriginalCircuit.Mech.STEP\tests\OriginalCircuit.Mech.STEP.Core.Tests\Fixtures\bga-micron-96ball.step;..\..\..\OriginalCircuit.Mech.STEP\tests\OriginalCircuit.Mech.STEP.Core.Tests\Fixtures\connector-molex-734150963.step;..\..\..\OriginalCircuit.Mech.STEP\tests\OriginalCircuit.Mech.STEP.Core.Tests\Fixtures\dfn-assembly-ad-dfn12.step"
+          Link="Fixtures\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

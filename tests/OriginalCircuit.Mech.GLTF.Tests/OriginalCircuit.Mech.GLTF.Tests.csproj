@@ -18,16 +18,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <!-- Inject the repository root so tests can locate tools/gltf-validate/validate.mjs at runtime. -->
-  <ItemGroup>
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>RepoRoot</_Parameter1>
-      <_Parameter2>$(MSBuildThisFileDirectory)..\..\</_Parameter2>
-    </AssemblyAttribute>
-  </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\..\src\OriginalCircuit.Mech.GLTF\OriginalCircuit.Mech.GLTF.csproj" />
+    <ProjectReference Include="..\OriginalCircuit.Mech.GLTF.TestSupport\OriginalCircuit.Mech.GLTF.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>

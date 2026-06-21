@@ -1,6 +1,6 @@
 using System;
-using System.IO;
 using OriginalCircuit.Mech.GLTF.Schema;
+using OriginalCircuit.Mech.GLTF.TestSupport;
 using OriginalCircuit.Mech.GLTF.Tests.Infrastructure;
 
 namespace OriginalCircuit.Mech.GLTF.Tests;
@@ -10,27 +10,8 @@ namespace OriginalCircuit.Mech.GLTF.Tests;
 /// POSITION/NORMAL accessor pair but have distinct index accessors and materials, and the result
 /// stays validator-clean.
 /// </summary>
-public sealed class MultiPrimitiveTests : IDisposable
+public sealed class MultiPrimitiveTests
 {
-    private readonly string _tempDir;
-
-    public MultiPrimitiveTests()
-    {
-        _tempDir = Path.Combine(Path.GetTempPath(), "oc-gltf-tests", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_tempDir);
-    }
-
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(_tempDir, recursive: true);
-        }
-        catch (IOException)
-        {
-        }
-    }
-
     [Fact]
     public void Quad_has_two_primitives_sharing_attributes_with_distinct_indices_and_materials()
     {
@@ -61,10 +42,7 @@ public sealed class MultiPrimitiveTests : IDisposable
     {
         Skip.IfNot(GltfValidator.IsAvailable, "Node.js + gltf-validator are not installed.");
 
-        string path = Path.Combine(_tempDir, "quad.glb");
-        GltfWriter.WriteGlbFile(QuadFixture.Build(), path);
-
-        ValidationReport report = GltfValidator.Validate(path);
+        ValidationReport report = GltfValidator.ValidateGlb(QuadFixture.Build());
         Assert.True(report.NumErrors == 0, $"glTF-Validator reported {report.NumErrors} error(s):{Environment.NewLine}{report.Describe()}");
     }
 }

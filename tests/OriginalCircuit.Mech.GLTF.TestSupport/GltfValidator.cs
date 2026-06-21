@@ -5,7 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 
-namespace OriginalCircuit.Mech.GLTF.Tests.Infrastructure;
+namespace OriginalCircuit.Mech.GLTF.TestSupport;
 
 /// <summary>
 /// Test-side harness around the Khronos glTF-Validator (invoked via Node and the local
@@ -52,6 +52,54 @@ public static class GltfValidator
 
         ValidationReport? report = JsonSerializer.Deserialize<ValidationReport>(stdout, JsonOptions);
         return report ?? throw new InvalidOperationException($"Validator returned no parseable report. stdout: {stdout}");
+    }
+
+    /// <summary>Writes a document to a temporary <c>.glb</c>, validates it, and cleans up.</summary>
+    public static ValidationReport ValidateGlb(GltfDocument document) =>
+        WithTempDirectory(dir =>
+        {
+            string path = Path.Combine(dir, "model.glb");
+            GltfWriter.WriteGlbFile(document, path);
+            return Validate(path);
+        });
+
+    /// <summary>Writes a document to a temporary embedded <c>.gltf</c>, validates it, and cleans up.</summary>
+    public static ValidationReport ValidateGltfEmbedded(GltfDocument document) =>
+        WithTempDirectory(dir =>
+        {
+            string path = Path.Combine(dir, "model.gltf");
+            GltfWriter.WriteGltfEmbeddedFile(document, path);
+            return Validate(path);
+        });
+
+    /// <summary>Writes a document to a temporary external <c>.gltf</c> + <c>.bin</c>, validates, and cleans up.</summary>
+    public static ValidationReport ValidateGltfExternal(GltfDocument document) =>
+        WithTempDirectory(dir =>
+        {
+            string path = Path.Combine(dir, "model.gltf");
+            GltfWriter.WriteGltfExternalFile(document, path);
+            return Validate(path);
+        });
+
+    private static ValidationReport WithTempDirectory(Func<string, ValidationReport> action)
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "oc-gltf-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            return action(dir);
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+            catch (IOException)
+            {
+                // Best-effort cleanup of scratch output.
+            }
+        }
     }
 
     private static bool NodeOnPath()

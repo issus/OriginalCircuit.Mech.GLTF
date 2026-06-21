@@ -98,6 +98,16 @@ new GltfStepImporter().ImportToFile("component.glb", "component.step");
 It reads each triangle primitive, maps Y-up-metres back to Z-up-millimetres, welds coincident
 vertices, and emits one planar face per triangle. Triangles only; required extensions are rejected.
 
+## Example app
+
+[`examples/OriginalCircuit.Mech.GLTF.BlazorViewer`](examples/OriginalCircuit.Mech.GLTF.BlazorViewer)
+is a Blazor Web App that ties it together: upload a STEP file, translate it to glTF on the server,
+and view the result in the browser with three.js.
+
+```sh
+dotnet run --project examples/OriginalCircuit.Mech.GLTF.BlazorViewer
+```
+
 ## NativeAOT and trimming
 
 The `OriginalCircuit.Mech.GLTF` core serialises through a source-generated `JsonSerializerContext`,

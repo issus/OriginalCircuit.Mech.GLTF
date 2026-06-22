@@ -91,13 +91,17 @@ public sealed class StepGltfExporterTests
     }
 
     [Fact]
-    public void Base_colour_is_a_direct_linear_copy()
+    public void Base_colour_is_converted_srgb_to_linear()
     {
         TriangleMesh mesh = QuadMesh(new StepMaterial(new Rgba(0.8, 0.1, 0.1)), new StepMaterial(new Rgba(0.8, 0.1, 0.1)));
         GltfDocument doc = Convert(Root(new SceneNode("Part", Matrix4.Identity, mesh, [])));
 
+        // STEP's sRGB display colour is gamma-expanded to glTF's linear baseColorFactor.
         double[] baseColor = doc.Root.Materials![0].PbrMetallicRoughness!.BaseColorFactor!;
-        Assert.Equal(new[] { 0.8, 0.1, 0.1, 1.0 }, baseColor);
+        Assert.Equal(0.6038, baseColor[0], 3);
+        Assert.Equal(0.0100, baseColor[1], 3);
+        Assert.Equal(0.0100, baseColor[2], 3);
+        Assert.Equal(1.0, baseColor[3]);
     }
 
     [Fact]

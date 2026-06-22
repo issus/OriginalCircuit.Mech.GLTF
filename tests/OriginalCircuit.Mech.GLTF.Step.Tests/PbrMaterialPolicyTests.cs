@@ -50,11 +50,16 @@ public sealed class PbrMaterialPolicyTests
     }
 
     [Fact]
-    public void Colour_is_copied_linearly_and_metallic_roughness_are_explicit()
+    public void Colour_is_converted_srgb_to_linear_and_metallic_roughness_are_explicit()
     {
+        // STEP COLOUR_RGB is an sRGB display colour; glTF baseColorFactor is linear, so the RGB
+        // channels are gamma-expanded (alpha is left as-is).
         MaterialSpec spec = Policy.ToMaterialSpec(new Rgba(0.8, 0.1, 0.05, 1.0), name: null, doubleSided: false);
 
-        Assert.Equal(new[] { 0.8, 0.1, 0.05, 1.0 }, spec.BaseColorFactor);
+        Assert.Equal(0.6038, spec.BaseColorFactor[0], 3);
+        Assert.Equal(0.0100, spec.BaseColorFactor[1], 3);
+        Assert.Equal(0.0039, spec.BaseColorFactor[2], 3);
+        Assert.Equal(1.0, spec.BaseColorFactor[3]);
         Assert.Equal(0.0, spec.MetallicFactor);
         Assert.Equal(0.5, spec.RoughnessFactor);
         Assert.Equal("OPAQUE", spec.AlphaMode);
@@ -72,6 +77,10 @@ public sealed class PbrMaterialPolicyTests
     public void Out_of_range_components_are_clamped()
     {
         MaterialSpec spec = Policy.ToMaterialSpec(new Rgba(1.5, -0.2, 0.5, 2.0), name: null, doubleSided: false);
-        Assert.Equal(new[] { 1.0, 0.0, 0.5, 1.0 }, spec.BaseColorFactor);
+        // Channels are clamped to [0,1] before the sRGB→linear expansion (alpha is clamped only).
+        Assert.Equal(1.0, spec.BaseColorFactor[0], 3);  // clamp(1.5)=1 -> linear 1
+        Assert.Equal(0.0, spec.BaseColorFactor[1], 3);  // clamp(-0.2)=0 -> linear 0
+        Assert.Equal(0.2140, spec.BaseColorFactor[2], 3); // srgb 0.5 -> linear 0.214
+        Assert.Equal(1.0, spec.BaseColorFactor[3]);     // clamp(2.0)=1
     }
 }

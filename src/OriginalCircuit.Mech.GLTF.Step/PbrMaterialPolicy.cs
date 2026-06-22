@@ -107,8 +107,11 @@ public class PbrMaterialPolicy
 
         return new MaterialSpec
         {
-            // Direct linear copy — no sRGB conversion.
-            BaseColorFactor = [Clamp(color.R), Clamp(color.G), Clamp(color.B), alpha],
+            // STEP COLOUR_RGB carries the model's *display* colour — the sRGB value a CAD user
+            // picked — whereas glTF baseColorFactor is linear. Convert, or every material renders
+            // too bright and desaturated (a dark 0.2 grey body would read as a glowing ~0.2 linear
+            // instead of ~0.03, and golds wash toward white as their channels bunch together).
+            BaseColorFactor = [SrgbToLinear(color.R), SrgbToLinear(color.G), SrgbToLinear(color.B), alpha],
             MetallicFactor = metallic,
             RoughnessFactor = roughness,
             Name = name,
@@ -136,4 +139,11 @@ public class PbrMaterialPolicy
     }
 
     private static double Clamp(double value) => value < 0.0 ? 0.0 : value > 1.0 ? 1.0 : value;
+
+    /// <summary>Converts one sRGB channel (0..1) to linear, per the IEC 61966-2-1 transfer function.</summary>
+    private static double SrgbToLinear(double c)
+    {
+        c = Clamp(c);
+        return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+    }
 }
